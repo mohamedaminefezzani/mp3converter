@@ -319,6 +319,8 @@ public partial class MainWindow : Window
         UpdateButton.IsEnabled = false;
         RefreshTools();
         string toolsResult;
+        // Check the application independently of the larger media-tool downloads.
+        var appUpdate = CheckAppSafelyAsync();
         try
         {
             toolsResult = await new ToolUpdater().UpdateAsync(new Progress<string>(s => UpdateStatus.Text = s), lifetime.Token);
@@ -331,8 +333,7 @@ public partial class MainWindow : Window
         }
         try
         {
-            UpdateStatus.Text = toolsResult + " Vérification de Souti...";
-            var appResult = await CheckAppUpdateAsync();
+            var appResult = await appUpdate;
             UpdateStatus.Text = toolsResult + " " + appResult;
             lastUpdateCheck = DateTimeOffset.UtcNow;
             SaveSettings();
@@ -347,6 +348,17 @@ public partial class MainWindow : Window
             updating = false;
             UpdateButton.IsEnabled = !running;
             RefreshTools();
+        }
+    }
+
+    private async Task<string> CheckAppSafelyAsync()
+    {
+        try { return await CheckAppUpdateAsync(); }
+        catch (OperationCanceledException) { return "Vérification annulée."; }
+        catch (Exception ex)
+        {
+            UpdateStatus.ToolTip = ex.Message;
+            return "Vérification de Souti indisponible. Réessayez plus tard.";
         }
     }
 

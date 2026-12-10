@@ -44,7 +44,9 @@ public sealed class ToolUpdater
         progress.Report("Recherche des versions des outils...");
         var yt = await ReleaseAsync("yt-dlp/yt-dlp", token);
         var deno = await ReleaseAsync("denoland/deno", token);
-        var ffHash = ExtractHash(await TextAsync("https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256", token));
+        var ff = await ReleaseAsync("GyanD/codexffmpeg", token);
+        var ffAsset = ff.Assets.Single(a => Regex.IsMatch(a.Key, @"^ffmpeg-.+-essentials_build\.zip$"));
+        var ffHash = ExtractHash(ff.Digests[ffAsset.Key]);
         var current = ReadGeneration();
         if (current is not null && current.YtDlp == yt.Tag && current.Deno == deno.Tag && current.Ffmpeg == ffHash)
             return "Outils à jour.";
@@ -92,7 +94,7 @@ public sealed class ToolUpdater
         {
             progress.Report("Mise à jour de FFmpeg (le premier téléchargement peut prendre un moment)...");
             var archive = Path.Combine(stage, "ffmpeg.zip");
-            await DownloadAsync("https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip", archive, ffHash, token);
+            await DownloadAsync(ffAsset.Value, archive, ffHash, token);
             using var zip = ZipFile.OpenRead(archive);
             foreach (var name in new[] { "ffmpeg.exe", "ffprobe.exe" })
             {
@@ -121,12 +123,13 @@ public sealed class ToolUpdater
         return "Outils mis à jour.";
     }
 
-    private sealed record Release(string Tag, Dictionary<string, string> Assets);
+    private sealed record Release(string Tag, Dictionary<string, string> Assets, Dictionary<string, string> Digests);
     private static async Task<Release> ReleaseAsync(string repo, CancellationToken token)
     {
         using var json = JsonDocument.Parse(await TextAsync($"https://api.github.com/repos/{repo}/releases/latest", token));
         return new Release(json.RootElement.GetProperty("tag_name").GetString()!,
-            json.RootElement.GetProperty("assets").EnumerateArray().ToDictionary(a => a.GetProperty("name").GetString()!, a => a.GetProperty("browser_download_url").GetString()!));
+            json.RootElement.GetProperty("assets").EnumerateArray().ToDictionary(a => a.GetProperty("name").GetString()!, a => a.GetProperty("browser_download_url").GetString()!),
+            json.RootElement.GetProperty("assets").EnumerateArray().ToDictionary(a => a.GetProperty("name").GetString()!, a => a.TryGetProperty("digest", out var digest) ? digest.GetString() ?? "" : ""));
     }
 
     private static async Task<string> TextAsync(string url, CancellationToken token)
