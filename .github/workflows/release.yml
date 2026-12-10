@@ -1,0 +1,57 @@
+name: Publier Souti
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version à publier (exemple : 1.2.0)'
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: souti-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Déterminer la version
+        shell: pwsh
+        env:
+          MANUAL_VERSION: ${{ inputs.version }}
+        run: |
+          $releaseVersion = if ($env:MANUAL_VERSION) { $env:MANUAL_VERSION } else { $env:GITHUB_REF_NAME.TrimStart('v') }
+          if ($releaseVersion -notmatch '^\d+\.\d+\.\d+$') { throw 'Version invalide : utilisez X.Y.Z' }
+          "RELEASE_VERSION=$releaseVersion" >> $env:GITHUB_ENV
+      - name: Vérifier le code
+        shell: pwsh
+        run: |
+          dotnet run --project tests/Souti.Checks -c Release
+          if ($LASTEXITCODE -ne 0) { throw 'Les vérifications ont échoué.' }
+      - name: Installer les outils portables
+        shell: powershell
+        run: ./src/Souti/Setup-Tools.ps1
+      - name: Compiler Windows x64
+        shell: pwsh
+        run: |
+          dotnet publish src/Souti/Souti.csproj -c Release -r win-x64 --self-contained true -p:Version=$env:RELEASE_VERSION -o publish
+          if ($LASTEXITCODE -ne 0) { throw 'La compilation a échoué.' }
+      - name: Préparer les paquets de mise à jour
+        shell: pwsh
+        run: |
+          dotnet tool install --tool-path .vpk vpk --version 1.2.161
+          if ($LASTEXITCODE -ne 0) { throw 'Installation de Velopack impossible.' }
+          ./.vpk/vpk.exe pack --packId Souti --packVersion $env:RELEASE_VERSION --packDir publish --mainExe Souti.exe --packTitle Souti --packAuthors 'Amine Fezzani' --runtime win-x64 --icon src/Souti/Assets/AudioDrop.ico --outputDir Releases --shortcuts Desktop,StartMenuRoot
+          if ($LASTEXITCODE -ne 0) { throw 'La création des paquets a échoué.' }
+      - name: Publier sur GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ./.vpk/vpk.exe upload github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --token $env:GH_TOKEN --outputDir Releases --publish --tag "v$env:RELEASE_VERSION" --releaseName "Souti $env:RELEASE_VERSION" --targetCommitish $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'La publication a échoué.' }

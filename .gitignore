@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/tools/
+**/staging-*/
+.vs/
+.vpk/
+publish/
+Releases/
+*.user
+*.suo
