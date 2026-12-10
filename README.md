@@ -1,11 +1,11 @@
 ﻿# Souti
 
-Un convertisseur YouTube vers MP3 pour Windows, en français, avec une petite touche tunisienne dans le nom : « sout », le son.
+Un convertisseur YouTube vers MP3 pour Windows.
 
 ## Installer
 
 Téléchargez **Souti-win-Setup.exe** depuis la [dernière version](https://github.com/mohamedaminefezzani/mp3converter/releases/latest).
-L'installation est propre à votre compte Windows. Le runtime .NET et les outils sont inclus.
+Le runtime .NET et les outils sont inclus.
 
 Collez un lien par ligne, ajoutez-les à la file, choisissez le dossier et la qualité, puis cliquez sur **Convertir en MP3**.
 
@@ -52,23 +52,6 @@ dotnet run --project .\src\Souti\Souti.csproj
 ```
 
 Les outils sont aussi installés automatiquement au premier lancement si vous préférez ne pas lancer le script.
-
-## Publier une nouvelle version
-
-Le workflow `.github/workflows/release.yml` compile, vérifie et publie les paquets Velopack sur GitHub Releases.
-Il utilise uniquement le `GITHUB_TOKEN` fourni par GitHub Actions, avec `contents: write`.
-
-Après vos modifications et votre commit :
-
-```powershell
-git tag v1.2.0
-git push origin main
-git push origin v1.2.0
-```
-
-Le numéro du tag détermine la version publiée. Les postes installés avec Setup la recevront à leur prochaine vérification.
-Ne réutilisez pas un numéro de version déjà publié. Conservez les assets `.nupkg` et `releases.win.json` dans les releases.
-Le workflow peut aussi être déclenché manuellement avec un numéro de version.
 
 ## Limites
 
