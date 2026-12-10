@@ -8,7 +8,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Souti</AssemblyName>
     <Product>Souti</Product>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <StartupObject>AudioDrop.Program</StartupObject>
     <ApplicationIcon>Assets\AudioDrop.ico</ApplicationIcon>
   </PropertyGroup>

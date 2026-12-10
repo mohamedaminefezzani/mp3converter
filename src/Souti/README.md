@@ -33,7 +33,7 @@ Le bouton **Vérifier** force une vérification.
 - **Application** : Velopack recherche les versions stables de ce dépôt, télécharge la mise à jour et l'applique au prochain lancement.
   Aucune conversion n'est interrompue et aucun redémarrage n'est imposé.
 - En cas de panne réseau ou de téléchargement invalide, la version précédente reste utilisable.
-- Les conversions attendent la fin de la vérification des outils. Aucune vérification ne démarre pendant un lot.
+- Les outils inclus restent utilisables pendant le téléchargement des mises à jour. Aucune vérification ne démarre pendant un lot.
 - Le premier rafraîchissement des outils peut télécharger environ 150 Mo. Les vérifications suivantes ne téléchargent que les outils modifiés.
 - La version portable met ses outils à jour, mais **les mises à jour automatiques de l'application nécessitent la version Setup**.
 

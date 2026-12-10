@@ -66,8 +66,8 @@ public partial class MainWindow : Window
         if (ffmpeg is null || FindTool("ffprobe.exe") is null) missing.Add("FFmpeg / ffprobe");
         if (deno is null) missing.Add("Deno");
         ToolStatus.Text = missing.Count == 0 ? "Outils prêts  /  Audio MP3" : $"Outils manquants : {string.Join(", ", missing)}. Cliquez sur Vérifier.";
-        Summary.Text = items.Count == 0 ? "Votre file est vide" : $"{items.Count} lien(s) dans la file";
-        StartButton.IsEnabled = !running && !updating && missing.Count == 0 && items.Any(i => i.State is JobState.Queued or JobState.Failed or JobState.Cancelled);
+        if (!running) Summary.Text = items.Count == 0 ? "Votre file est vide" : $"{items.Count} lien(s) dans la file";
+        StartButton.IsEnabled = !running && missing.Count == 0 && items.Any(i => i.State is JobState.Queued or JobState.Failed or JobState.Cancelled);
     }
 
     private static string? FindTool(string name)
@@ -345,7 +345,7 @@ public partial class MainWindow : Window
         finally
         {
             updating = false;
-            UpdateButton.IsEnabled = true;
+            UpdateButton.IsEnabled = !running;
             RefreshTools();
         }
     }
