@@ -32,6 +32,22 @@ internal static class Program
             foreach (var url in new[] { "https://youtube.com/playlist?list=abc", "https://youtube.com.evil.test/watch?v=abcdefghijk", "file:///abcdefghijk", "https://youtu.be/too-short", "texte libre" })
                 Check(Normalize(url) is null, "Lien refusé : " + url);
 
+            var migrate = typeof(MainWindow).GetMethod("MigrateOutputFolder", BindingFlags.Static | BindingFlags.NonPublic)!;
+            string Migrate(string path) => (string)migrate.Invoke(null, [path])!;
+            var music = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+            var newDefault = Path.Combine(music, "Souti");
+            Check(Migrate(Path.Combine(music, "AudioDrop")) == newDefault, "Ancien dossier par défaut migré vers Souti");
+            Check(Migrate(Path.Combine(music, "audiodrop") + Path.DirectorySeparatorChar) == newDefault, "Migration avec casse différente et séparateur final");
+            var custom = Path.Combine(music, "Mes téléchargements", "AudioDrop");
+            Check(Migrate(custom) == custom, "Dossier personnalisé conservé");
+            Check(Migrate(newDefault) == newDefault, "Migration du dossier idempotente");
+
+            var thumbnailType = typeof(MainWindow).Assembly.GetType("AudioDrop.ThumbnailLoader")!;
+            var thumbnailUri = thumbnailType.GetMethod("GetThumbnailUri", BindingFlags.Static | BindingFlags.NonPublic)!;
+            Uri? Preview(string url) => (Uri?)thumbnailUri.Invoke(null, [url]);
+            Check(Preview("https://youtu.be/abcdefghijk?t=90")?.AbsoluteUri == "https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg", "Miniature du bon identifiant vidéo sans timestamp");
+            Check(Preview("https://evil.test/watch?v=abcdefghijk") is null, "Aucune requête de miniature pour un lien invalide");
+
             var legacy = JsonSerializer.Deserialize<AppSettings>("{\"OutputFolder\":\"Music\",\"QualityIndex\":1}")!;
             Check(legacy.AutoUpdate, "Mise à jour activée par défaut pour les anciens réglages");
             var disabled = new AppSettings("Music", 1, false, DateTimeOffset.UtcNow);

@@ -38,9 +38,12 @@
     <Grid Margin="0,0,0,12"><TextBlock Text="02   Vos conversions" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center"/><Button x:Name="ClearButton" Content="Effacer les résultats" HorizontalAlignment="Right" Padding="12,7" Click="Clear_Click"/></Grid>
     <ListView x:Name="QueueList" Grid.Row="1" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
      <ListView.ItemContainerStyle><Style TargetType="ListViewItem"><Setter Property="Padding" Value="0,8"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/></Style></ListView.ItemContainerStyle>
-     <ListView.ItemTemplate><DataTemplate><Grid Margin="0,0,6,4"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="110"/></Grid.ColumnDefinitions>
-      <StackPanel Margin="0,0,16,0"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTip="{Binding Url}"/><TextBlock Text="{Binding Status}" Foreground="#65776D" FontSize="12" Margin="0,4,0,7" TextTrimming="CharacterEllipsis" ToolTip="{Binding Details}"/><ProgressBar Height="4" Minimum="0" Maximum="100" Value="{Binding Progress}" IsIndeterminate="{Binding IsIndeterminate}" Foreground="#26866C" Background="#EAF0EB" BorderThickness="0"/></StackPanel>
-      <TextBlock Grid.Column="1" Text="{Binding Label}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#176B59" FontSize="12" FontWeight="SemiBold"/>
+     <ListView.ItemTemplate><DataTemplate><Grid Margin="0,0,6,4"><Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/><ColumnDefinition Width="110"/></Grid.ColumnDefinitions>
+      <Border Width="96" Height="54" HorizontalAlignment="Left" VerticalAlignment="Center" Background="#E7EDE8" CornerRadius="6" ClipToBounds="True">
+       <Grid><Path Data="M 0,0 L 0,18 L 15,9 Z" Fill="#7C9C8D" HorizontalAlignment="Center" VerticalAlignment="Center"/><Image Source="{Binding Thumbnail}" Stretch="UniformToFill" AutomationProperties.Name="Miniature de la vidéo"/></Grid>
+      </Border>
+      <StackPanel Grid.Column="1" Margin="0,0,16,0" VerticalAlignment="Center"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTip="{Binding Url}"/><TextBlock Text="{Binding Status}" Foreground="#65776D" FontSize="12" Margin="0,4,0,7" TextTrimming="CharacterEllipsis" ToolTip="{Binding Details}"/><ProgressBar Height="4" Minimum="0" Maximum="100" Value="{Binding Progress}" IsIndeterminate="{Binding IsIndeterminate}" Foreground="#26866C" Background="#EAF0EB" BorderThickness="0"/></StackPanel>
+      <TextBlock Grid.Column="2" Text="{Binding Label}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#176B59" FontSize="12" FontWeight="SemiBold"/>
      </Grid></DataTemplate></ListView.ItemTemplate>
     </ListView>
     <TextBlock x:Name="EmptyState" Grid.Row="1" Text="Ajoutez vos vidéos pour commencer." TextAlignment="Center" VerticalAlignment="Center" Foreground="#7C8D82" LineHeight="25" IsHitTestVisible="False"/>

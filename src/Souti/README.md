@@ -1,4 +1,4 @@
-# Souti
+﻿# Souti
 
 Un convertisseur YouTube vers MP3 pour Windows, en français, avec une petite touche tunisienne dans le nom : « sout », le son.
 
@@ -13,6 +13,8 @@ Collez un lien par ligne, ajoutez-les à la file, choisissez le dossier et la qu
 - Les timestamps et les paramètres de partage sont supprimés ; le fichier contient l'audio complet.
 - Un lien vidéo avec une playlist ajoute uniquement la vidéo. Les playlists seules et les directs actifs sont ignorés.
 - MP3 en 128, 192 ou 320 kbit/s, progression, annulation, reprise des échecs et filtrage des doublons.
+- Miniature affichée à gauche de chaque vidéo, chargée en arrière-plan sans connexion à un compte.
+- Le dossier par défaut est `Musique\Souti`. L’ancien chemin `Musique\AudioDrop` est migré automatiquement ; les dossiers personnalisés sont conservés. Si possible, le dossier existant est renommé avec ses fichiers, sans fusionner ni écraser un dossier Souti existant.
 - Le dossier, la qualité et la préférence de mise à jour sont mémorisés.
 
 ## Quel service / quelle API ?
@@ -20,6 +22,7 @@ Collez un lien par ligne, ajoutez-les à la file, choisissez le dossier et la qu
 Souti n'utilise pas l'API officielle YouTube Data API. Aucune clé API n'est nécessaire.
 L'application lance **yt-dlp** pour récupérer l'audio depuis YouTube, **Deno** pour les scripts nécessaires à l'extraction,
 puis **FFmpeg** pour l'encodage MP3. Les mises à jour utilisent l'API publique GitHub Releases, sans jeton embarqué.
+Souti ne lit pas la session du navigateur et n’utilise ni cookies ni identifiants de compte YouTube. Les vidéos sont téléchargées une par une ; chaque téléchargement nécessite plusieurs requêtes réseau.
 
 ## Mises à jour automatiques
 

@@ -11,6 +11,7 @@ using Microsoft.Win32;
 using Velopack;
 using Velopack.Sources;
 using System.Windows.Threading;
+using System.Windows.Media;
 
 namespace AudioDrop;
 
@@ -40,7 +41,19 @@ public partial class MainWindow : Window
                 var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(loadPath));
                 if (settings is not null && !string.IsNullOrWhiteSpace(settings.OutputFolder))
                 {
-                    OutputFolder.Text = settings.OutputFolder;
+                    OutputFolder.Text = MigrateOutputFolder(settings.OutputFolder);
+                    if (!string.Equals(OutputFolder.Text, settings.OutputFolder, StringComparison.OrdinalIgnoreCase))
+                    {
+                        try
+                        {
+                            if (Directory.Exists(settings.OutputFolder) && !Directory.Exists(OutputFolder.Text))
+                                Directory.Move(settings.OutputFolder, OutputFolder.Text);
+                        }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                        {
+                            // Keep the new default even if an old file is locked or the destination already exists.
+                        }
+                    }
                     Quality.SelectedIndex = Math.Clamp(settings.QualityIndex, 0, 2);
                     AutoUpdates.IsChecked = settings.AutoUpdate;
                     lastUpdateCheck = settings.LastUpdateCheck;
@@ -48,6 +61,7 @@ public partial class MainWindow : Window
             }
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
+        SaveSettings();
         Activated += (_, _) => { if (!running) RefreshTools(); };
         RefreshTools();
         Loaded += async (_, _) => await CheckUpdatesAsync(false);
@@ -92,7 +106,9 @@ public partial class MainWindow : Window
         {
             var url = NormalizeVideoUrl(raw);
             if (url is null || items.Any(i => i.Url == url)) { skipped++; continue; }
-            items.Add(new QueueItem { Url = url, Title = url });
+            var item = new QueueItem { Url = url, Title = url };
+            items.Add(item);
+            _ = LoadThumbnailAsync(item);
             added++;
         }
         if (added > 0) UrlInput.Clear();
@@ -116,6 +132,26 @@ public partial class MainWindow : Window
                     .FirstOrDefault(p => p.Length == 2 && p[0] == "v")?.ElementAt(1);
         }
         return id is not null && Regex.IsMatch(id, @"^[A-Za-z0-9_-]{11}$") ? $"https://www.youtube.com/watch?v={id}" : null;
+    }
+
+    internal static string MigrateOutputFolder(string folder)
+    {
+        var music = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+        var currentDefault = Path.Combine(music, "Souti");
+        if (string.IsNullOrWhiteSpace(folder)) return currentDefault;
+        try
+        {
+            var previousDefault = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.Combine(music, "AudioDrop")));
+            var configured = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+            return configured.Equals(previousDefault, StringComparison.OrdinalIgnoreCase) ? currentDefault : folder;
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return folder; }
+    }
+
+    private async Task LoadThumbnailAsync(QueueItem item)
+    {
+        try { item.Thumbnail = await ThumbnailLoader.LoadAsync(item.Url, lifetime.Token); }
+        catch (OperationCanceledException) { }
     }
 
     private void Browse_Click(object sender, RoutedEventArgs e)
@@ -389,6 +425,8 @@ public sealed class QueueItem : INotifyPropertyChanged
     private double progress;
     private bool indeterminate;
     private string? details;
+    private ImageSource? thumbnail;
+    public ImageSource? Thumbnail { get => thumbnail; set { thumbnail = value; Notify(nameof(Thumbnail)); } }
     public string? Details { get => details; set { details = value; Notify(nameof(Details)); } }
     public JobState State { get; private set; }
     public string Title { get => title; set { title = value; Notify(nameof(Title)); } }
